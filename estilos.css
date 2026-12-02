@@ -70,7 +70,6 @@ a.btn{text-decoration:none;text-align:center}
 .btn.oro:active{box-shadow:0 3px 0 #B8902A}
 .acciones .ancho{grid-column:1/-1}
 .estado{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#2E7A4F;margin-top:3px}
-.demo{background:#E0B33A;color:#12301E;font-size:11px;font-weight:800;letter-spacing:1px;text-align:center;padding:5px 8px}
 .centro{text-align:center;padding:14px 0}
 .centro h2{color:var(--r);font-size:24px;margin-bottom:6px}
 a.link{text-align:center}
