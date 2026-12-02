@@ -113,5 +113,3 @@ if (DEMO) document.addEventListener("DOMContentLoaded", () => {
   d.textContent = "MODO DE PRUEBA · los registros no se guardan";
   document.querySelector(".boleto").prepend(d);
 });
-
-document.querySelectorAll("img[data-img]").forEach(i => { i.src = window.JTY_IMG[i.dataset.img]; });
