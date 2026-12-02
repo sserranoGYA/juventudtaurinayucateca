@@ -7,6 +7,7 @@
 <meta name="description" content="Regístrate gratis a la clase abierta con el matador Isaac Fonseca. Juventud Taurina Yucateca.">
 <meta name="theme-color" content="#1B432A">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@700&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
 <link href="estilos.css" rel="stylesheet">
 </head>
@@ -32,6 +33,7 @@
           <div><label for="apodo">Nombre o apodo</label><input id="apodo" maxlength="30" autocomplete="nickname"></div>
           <div><label for="edad">Edad</label><input id="edad" type="number" inputmode="numeric" min="5" max="99"></div>
         </div>
+        <div class="trampa" aria-hidden="true"><label for="sitio">No llenar</label><input id="sitio" name="sitio" tabindex="-1" autocomplete="off"></div>
         <div class="aviso" id="avisoMenor">Si eres menor de edad, ven con tu mamá, papá o un adulto responsable.</div>
         <div class="error" id="error" role="alert"></div>
         <button class="btn" id="enviar" type="submit">Generar mi entrada gratis</button>
@@ -53,39 +55,6 @@
 </div>
 <script src="config.js"></script>
 <script src="comun.js"></script>
-<script>
-$("iFecha").textContent = CONFIG.FECHA_TEXTO.replace(" de ", " ").replace("diciembre", "Dic");
-$("iHora").textContent = CONFIG.HORA_TEXTO; $("iLugar").textContent = CONFIG.LUGAR;
-
-const ultima = store(KEY_ULTIMA);
-if (codigoValido(ultima)) ["verMia", "verMia2"].forEach(id => { $(id).href = "entrada.html?c=" + ultima; $(id).classList.remove("oculto"); });
-
-function lleno(){ $("vForm").classList.add("oculto"); $("vLleno").classList.remove("oculto"); }
-apiCupo().then(d => { if (d && d.ok && d.restantes <= 0) lleno(); }).catch(() => {});
-
-$("edad").addEventListener("input", () => {
-  const v = parseInt($("edad").value, 10);
-  $("avisoMenor").style.display = v > 0 && v < 18 ? "block" : "none";
-});
-
-$("form").addEventListener("submit", async ev => {
-  ev.preventDefault();
-  const apodo = $("apodo").value.trim().replace(/\s+/g, " "), edad = parseInt($("edad").value, 10);
-  $("error").textContent = "";
-  if (apodo.length < 2){ $("error").textContent = "Escribe tu nombre o apodo."; $("apodo").focus(); return; }
-  if (!(edad >= 5 && edad <= 99)){ $("error").textContent = "Escribe una edad válida."; $("edad").focus(); return; }
-  const b = $("enviar"); b.disabled = true; b.textContent = "Generando tu entrada…";
-  try {
-    const d = await apiRegistrar(apodo, edad);
-    if (d.ok) { store(KEY_ULTIMA, d.entrada.codigo); location.href = "entrada.html?c=" + d.entrada.codigo + "&nueva=1"; return; }
-    if (d.error === "lleno") lleno();
-    else if (d.error === "datos") $("error").textContent = "Revisa tu nombre y tu edad.";
-    else throw new Error(d.error);
-  } catch (e) {
-    $("error").textContent = "No se pudo generar tu entrada. Revisa tu conexión e inténtalo de nuevo.";
-  }
-  b.disabled = false; b.textContent = "Generar mi entrada gratis";
-});
-</script>
+<script src="index.js"></script>
 </body>
 </html>
