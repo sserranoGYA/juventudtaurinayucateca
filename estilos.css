@@ -82,3 +82,9 @@ body.pg-entrada .foto{min-height:110px}
 body.pg-entrada .app{height:auto;min-height:100dvh;display:flex}
 body.pg-entrada .boleto{height:auto;flex:1}
 .acciones .btn{font-size:14px}
+.trampa{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.fila{border:2px solid #D5DDD8;border-radius:14px;padding:9px 12px;margin-top:10px}
+.fila-t{font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--r);margin-bottom:5px}
+.fila dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}
+.fila dt{color:var(--gris);font-weight:600}
+.fila dd{font-weight:800;overflow-wrap:anywhere}
