@@ -64,6 +64,9 @@ const QR = (() => {
 })();
 
 /* Funciones compartidas por index.html y entrada.html */
+"use strict";
+// No permitir que el sitio se muestre dentro de otra página (clickjacking)
+if (window.top !== window.self) { document.documentElement.hidden = true; try { window.top.location = window.self.location.href; } catch (e) {} }
 const CONFIG = window.JTY;
 const $ = id => document.getElementById(id);
 const DEMO = !CONFIG.API_URL;
@@ -85,8 +88,13 @@ function codigoAzar(){
 
 /* --- Llamadas al servidor (o simulación en modo de prueba) --- */
 async function pedir(url, opciones){
-  const r = await fetch(url, Object.assign({redirect: "follow"}, opciones));
-  return r.json();
+  const ctl = new AbortController(), reloj = setTimeout(() => ctl.abort(), 25000);
+  try {
+    const r = await fetch(url, Object.assign({redirect: "follow", credentials: "omit", referrerPolicy: "no-referrer", signal: ctl.signal}, opciones));
+    const d = await r.json();
+    if (!d || typeof d !== "object") throw new Error("respuesta");
+    return d;
+  } finally { clearTimeout(reloj); }
 }
 async function apiCupo(){
   if (DEMO) return {ok: true, restantes: CONFIG.CUPO - Object.keys(store(KEY_DEMO) || {}).length};
@@ -96,16 +104,16 @@ async function apiEntrada(codigo){
   if (DEMO) { const e = (store(KEY_DEMO) || {})[codigo]; return e ? {ok: true, entrada: e} : {ok: false, error: "no_existe"}; }
   return pedir(CONFIG.API_URL + "?codigo=" + encodeURIComponent(codigo) + "&t=" + Date.now());
 }
-async function apiRegistrar(apodo, edad){
+async function apiRegistrar(apodo, edad, extra){
   if (DEMO) {
     const todas = store(KEY_DEMO) || {}, n = Object.keys(todas).length + 1;
     if (n > CONFIG.CUPO) return {ok: false, error: "lleno"};
-    const e = {folio: n, codigo: codigoAzar(), apodo, edad};
+    const e = {folio: n, fila: n + 1, codigo: codigoAzar(), apodo, edad, fecha: new Date().toLocaleString("es-MX")};
     todas[e.codigo] = e; store(KEY_DEMO, todas);
     return {ok: true, entrada: e, restantes: CONFIG.CUPO - n};
   }
   // text/plain evita la verificación previa (preflight) que Apps Script no responde
-  return pedir(CONFIG.API_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({apodo, edad})});
+  return pedir(CONFIG.API_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(Object.assign({apodo, edad}, extra))});
 }
 
 if (DEMO) document.addEventListener("DOMContentLoaded", () => {
