@@ -1,7 +1,6 @@
 /* Configuración del evento. Es lo único que hay que editar. */
 window.JTY = {
   // URL de la aplicación web de Apps Script (termina en /exec).
-  // Vacía = MODO DE PRUEBA: nada se guarda en el servidor.
   API_URL: "https://script.google.com/macros/s/AKfycbzGetCepcbQR1Jew5SbLbPai891wTyxluvB_qcRu5KPhWfDC1A2ky3-agM5cqyBhF8c/exec",
   CUPO: 100,
   TITULO: "Clase con el matador Isaac Fonseca",
