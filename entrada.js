@@ -1,7 +1,9 @@
 "use strict";
 const params = new URLSearchParams(location.search);
-const codigo = (params.get("c") || store(KEY_ULTIMA) || "").toUpperCase();
-const enlace = location.origin + location.pathname + "?c=" + encodeURIComponent(codigo);   // lo que lleva el QR
+const guardada = ultimaEntrada();
+const codigo = (params.get("c") || (guardada && guardada.c) || "").toUpperCase();
+const llave = (params.get("k") || (guardada && guardada.c === codigo && guardada.k) || "").toUpperCase();
+const enlace = location.origin + location.pathname + "?c=" + encodeURIComponent(codigo) + "&k=" + encodeURIComponent(llave);   // lo que lleva el QR
 let entrada = null;
 
 function mostrar(v){ ["vCarga", "vTicket", "vNo"].forEach(id => $(id).classList.toggle("oculto", id !== v)); }
@@ -89,12 +91,13 @@ $("calIcs").addEventListener("click", () => {
 });
 
 (async () => {
-  if (!codigoValido(codigo)) return noHay(codigo ? "El código de esta entrada no es válido." : "Todavía no tienes una entrada en este teléfono.");
+  if (!codigo) return noHay("Todavía no tienes una entrada en este teléfono.");
+  if (!codigoValido(codigo) || !llaveValida(llave)) return noHay("El enlace de esta entrada no es válido o está incompleto. Escanea de nuevo el QR.");
   try {
-    const d = await apiEntrada(codigo);
+    const d = await apiEntrada(codigo, llave);
     if (!d.ok) return noHay();
     pintar(d.entrada, true);
-    if (params.get("nueva")) { confeti(); history.replaceState(null, "", "entrada.html?c=" + encodeURIComponent(codigo)); }
+    if (params.get("nueva")) { confeti(); history.replaceState(null, "", enlaceEntrada(codigo, llave)); }
   } catch (e) {
     noHay("No pudimos comprobar tu entrada. Revisa tu conexión y vuelve a abrir este enlace.");
   }
