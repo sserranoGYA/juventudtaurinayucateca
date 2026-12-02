@@ -69,9 +69,8 @@ const QR = (() => {
 if (window.top !== window.self) { document.documentElement.hidden = true; try { window.top.location = window.self.location.href; } catch (e) {} }
 const CONFIG = window.JTY;
 const $ = id => document.getElementById(id);
-const DEMO = !CONFIG.API_URL;
-const KEY_ULTIMA = "jty-ultima-entrada";   // código de la última entrada generada en este teléfono
-const KEY_DEMO = "jty-demo-entradas";      // solo modo de prueba
+const KEY_ULTIMA = "jty-ultima-entrada";   // {c: código, k: llave} de la última entrada de este teléfono
+const KEY_DISP = "jty-dispositivo";
 
 function store(k, v){
   try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); }
@@ -79,12 +78,23 @@ function store(k, v){
 }
 function textoFecha(){ return CONFIG.FECHA_TEXTO + " · " + CONFIG.HORA_TEXTO + " · " + CONFIG.LUGAR; }
 function codigoValido(c){ return /^JTY-[A-Z2-9]{6}$/.test(c || ""); }
-
-function codigoAzar(){
-  const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = new Uint32Array(6);
+function llaveValida(k){ return /^[A-Z2-9]{12}$/.test(k || ""); }
+function azar(n){
+  const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = new Uint32Array(n);
   crypto.getRandomValues(r);
-  return "JTY-" + Array.from(r, x => a[x % a.length]).join("");
+  return Array.from(r, x => a[x % a.length]).join("");
 }
+function dispositivo(){
+  let d = store(KEY_DISP);
+  if (typeof d !== "string" || !/^[A-Z2-9]{24}$/.test(d)) { d = azar(24); store(KEY_DISP, d); }
+  return d;
+}
+function ultimaEntrada(){
+  const u = store(KEY_ULTIMA);
+  return u && codigoValido(u.c) && llaveValida(u.k) ? u : null;
+}
+function guardarUltima(c, k){ store(KEY_ULTIMA, {c, k}); }
+function enlaceEntrada(c, k){ return "entrada.html?c=" + encodeURIComponent(c) + "&k=" + encodeURIComponent(k); }
 
 /* --- Llamadas al servidor (o simulación en modo de prueba) --- */
 async function pedir(url, opciones){
@@ -96,28 +106,11 @@ async function pedir(url, opciones){
     return d;
   } finally { clearTimeout(reloj); }
 }
-async function apiCupo(){
-  if (DEMO) return {ok: true, restantes: CONFIG.CUPO - Object.keys(store(KEY_DEMO) || {}).length};
-  return pedir(CONFIG.API_URL + "?t=" + Date.now());
+function apiCupo(){ return pedir(CONFIG.API_URL + "?t=" + Date.now()); }
+function apiEntrada(codigo, llave){
+  return pedir(CONFIG.API_URL + "?codigo=" + encodeURIComponent(codigo) + "&llave=" + encodeURIComponent(llave) + "&t=" + Date.now());
 }
-async function apiEntrada(codigo){
-  if (DEMO) { const e = (store(KEY_DEMO) || {})[codigo]; return e ? {ok: true, entrada: e} : {ok: false, error: "no_existe"}; }
-  return pedir(CONFIG.API_URL + "?codigo=" + encodeURIComponent(codigo) + "&t=" + Date.now());
-}
-async function apiRegistrar(apodo, edad, extra){
-  if (DEMO) {
-    const todas = store(KEY_DEMO) || {}, n = Object.keys(todas).length + 1;
-    if (n > CONFIG.CUPO) return {ok: false, error: "lleno"};
-    const e = {folio: n, fila: n + 1, codigo: codigoAzar(), apodo, edad, fecha: new Date().toLocaleString("es-MX")};
-    todas[e.codigo] = e; store(KEY_DEMO, todas);
-    return {ok: true, entrada: e, restantes: CONFIG.CUPO - n};
-  }
+function apiRegistrar(apodo, edad, extra){
   // text/plain evita la verificación previa (preflight) que Apps Script no responde
   return pedir(CONFIG.API_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(Object.assign({apodo, edad}, extra))});
 }
-
-if (DEMO) document.addEventListener("DOMContentLoaded", () => {
-  const d = document.createElement("div"); d.className = "demo";
-  d.textContent = "MODO DE PRUEBA · los registros no se guardan";
-  document.querySelector(".boleto").prepend(d);
-});
