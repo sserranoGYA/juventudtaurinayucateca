@@ -94,7 +94,7 @@ async function apiCupo(){
 }
 async function apiEntrada(codigo){
   if (DEMO) { const e = (store(KEY_DEMO) || {})[codigo]; return e ? {ok: true, entrada: e} : {ok: false, error: "no_existe"}; }
-  return pedir(CONFIG.API_URL + "?c=" + encodeURIComponent(codigo) + "&t=" + Date.now());
+  return pedir(CONFIG.API_URL + "?codigo=" + encodeURIComponent(codigo) + "&t=" + Date.now());
 }
 async function apiRegistrar(apodo, edad){
   if (DEMO) {
