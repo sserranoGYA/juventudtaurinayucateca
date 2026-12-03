@@ -65,8 +65,16 @@ const QR = (() => {
 
 /* Funciones compartidas por index.html y entrada.html */
 "use strict";
-// No permitir que el sitio se muestre dentro de otra página (clickjacking)
-if (window.top !== window.self) { document.documentElement.hidden = true; try { window.top.location = window.self.location.href; } catch (e) {} }
+// Protección contra clickjacking
+if (window.top !== window.self) {
+  // Dentro de otra página el sitio se ve, pero no deja tocar nada: solo ofrece abrirse completo.
+  document.documentElement.classList.add("enmarcado");
+  document.addEventListener("DOMContentLoaded", () => {
+    const a = document.createElement("a"); a.className = "aviso-marco"; a.target = "_top"; a.rel = "noopener";
+    a.href = location.href; a.textContent = "Toca aquí para abrir el registro";
+    document.body.prepend(a);
+  });
+}
 const CONFIG = window.JTY;
 const $ = id => document.getElementById(id);
 const KEY_ULTIMA = "jty-ultima-entrada";   // {c: código, k: llave} de la última entrada de este teléfono
