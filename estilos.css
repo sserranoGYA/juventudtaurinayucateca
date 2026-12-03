@@ -3,7 +3,7 @@
 html,body{height:100%;background:var(--v)}
 body{font-family:Inter,system-ui,sans-serif;color:var(--v);-webkit-font-smoothing:antialiased}
 .serif{font-family:Lora,"Playfair Display",Georgia,serif}
-.app{max-width:480px;margin:0 auto;height:100dvh;padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}
+.app{max-width:480px;margin:0 auto;height:100vh;height:100dvh;padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}
 .boleto{position:relative;background:#fff;border-radius:22px;height:100%;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 14px 34px rgba(0,0,0,.35)}
 /* foto */
 .foto{position:relative;flex:1 1 auto;min-height:170px}
@@ -78,9 +78,13 @@ body.pg-entrada,html:has(body.pg-entrada){height:auto}
 .t-num{font-size:clamp(17px,5vw,22px);letter-spacing:.5px}
 .qr{width:116px;height:116px}
 body.pg-entrada .foto{min-height:110px}
-body.pg-entrada .app{height:auto;min-height:100dvh;display:flex}
+body.pg-entrada .app{height:auto;min-height:100vh;min-height:100dvh;display:flex}
 body.pg-entrada .boleto{height:auto;flex:1}
 .acciones .btn{font-size:14px}
+:root{color-scheme:only light}
+@media (prefers-color-scheme:dark){:root{color-scheme:only light}html,body{background:var(--v)}.boleto{background:#fff;color:var(--v)}}
+.enmarcado .boleto{pointer-events:none}
+.aviso-marco{display:block;background:#E0B33A;color:#12301E;font-weight:800;font-size:14px;text-align:center;padding:10px;text-decoration:none}
 .trampa{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .fila{border:2px solid #D5DDD8;border-radius:14px;padding:9px 12px;margin-top:10px}
 .fila-t{font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--r);margin-bottom:5px}
